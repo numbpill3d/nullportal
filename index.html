@@ -1,0 +1,2717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NULL_BODY - Digital Oblivion Terminal</title>
+    <style>
+        :root {
+            --bg-color: #0a0a0a;
+            --text-color: #c8c8c8;
+            --accent-color: #ff2a6d;
+            --secondary-color: #05d9e8;
+            --tertiary-color: #005678;
+            --glitch-color-1: #ff0000;
+            --glitch-color-2: #0000ff;
+            --warning-color: #ffaa00;
+            --success-color: #00ff88;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Courier New', 'Consolas', monospace;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
+            cursor: crosshair;
+        }
+
+        /* Enhanced scanning lines */
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.2),
+                rgba(0, 0, 0, 0.2) 1px,
+                transparent 2px,
+                transparent 3px
+            );
+            pointer-events: none;
+            z-index: 10;
+            animation: scanlines 10s linear infinite;
+        }
+
+        @keyframes scanlines {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(10px); }
+        }
+
+        body::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(
+                ellipse at center,
+                transparent 0%,
+                rgba(0, 0, 0, 0.7) 70%,
+                rgba(0, 0, 0, 0.9) 100%
+            );
+            pointer-events: none;
+            z-index: 11;
+        }
+
+        #noise {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('data:image/png;base64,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');
+            opacity: 0.07;
+            pointer-events: none;
+            z-index: 12;
+            animation: noise 0.3s infinite;
+        }
+
+        @keyframes noise {
+            0%, 100% { 
+                transform: translate(0, 0);
+                opacity: 0.05;
+            }
+            10% { 
+                transform: translate(-1px, 1px);
+                opacity: 0.07;
+            }
+            20% { 
+                transform: translate(1px, -1px);
+                opacity: 0.06;
+            }
+            30% { 
+                transform: translate(-1px, -1px);
+                opacity: 0.08;
+            }
+            40% { 
+                transform: translate(1px, 1px);
+                opacity: 0.05;
+            }
+            50% { 
+                transform: translate(-2px, 0);
+                opacity: 0.09;
+            }
+            60% { 
+                transform: translate(2px, 0);
+                opacity: 0.06;
+            }
+            70% { 
+                transform: translate(0, -2px);
+                opacity: 0.07;
+            }
+            80% { 
+                transform: translate(0, 2px);
+                opacity: 0.08;
+            }
+            90% { 
+                transform: translate(1px, 1px);
+                opacity: 0.06;
+            }
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            max-width: 100%;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+            opacity: 0;
+            animation: fadeIn 2s forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        .header {
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            background: linear-gradient(90deg, rgba(10,10,10,0.9) 0%, rgba(0,86,120,0.1) 50%, rgba(10,10,10,0.9) 100%);
+        }
+
+        .header h1 {
+            font-size: 4rem;
+            letter-spacing: 3px;
+            position: relative;
+            display: inline-block;
+            margin-right: 10px;
+            text-shadow: 0 0 10px var(--accent-color);
+        }
+
+        .header h1::after {
+            content: "";
+            position: absolute;
+            right: -15px;
+            top: 10%;
+            height: 80%;
+            width: 3px;
+            background-color: var(--accent-color);
+            animation: blink 0.8s infinite, pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 5px var(--accent-color); }
+            50% { box-shadow: 0 0 15px var(--accent-color); }
+        }
+
+        .header-subtitle {
+            font-size: 0.9rem;
+            opacity: 0.7;
+            margin-top: 5px;
+            color: var(--secondary-color);
+            animation: subtitleGlitch 10s infinite;
+        }
+
+        @keyframes subtitleGlitch {
+            0%, 96%, 100% { opacity: 0.7; transform: translateX(0); }
+            97% { opacity: 0.3; transform: translateX(-2px); }
+            98% { opacity: 0.9; transform: translateX(2px); }
+            99% { opacity: 0.5; transform: translateX(-1px); }
+        }
+
+        .glitch {
+            position: relative;
+            display: inline-block;
+        }
+
+        .glitch::before, .glitch::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.8;
+        }
+
+        .glitch::before {
+            color: var(--glitch-color-1);
+            z-index: -1;
+            animation: glitch-effect 3s infinite, glitch-color 5s infinite;
+        }
+
+        .glitch::after {
+            color: var(--glitch-color-2);
+            z-index: -2;
+            animation: glitch-effect 2s infinite reverse, glitch-color 7s infinite reverse;
+        }
+
+        @keyframes glitch-effect {
+            0% {
+                transform: translate(0);
+            }
+            2% {
+                transform: translate(-2px, 2px);
+            }
+            4% {
+                transform: translate(-1px, -1px);
+            }
+            6% {
+                transform: translate(2px, 1px);
+            }
+            8% {
+                transform: translate(1px, -2px);
+            }
+            10% {
+                transform: translate(0);
+            }
+            100% {
+                transform: translate(0);
+            }
+        }
+
+        @keyframes glitch-color {
+            0%, 100% { color: var(--glitch-color-1); }
+            33% { color: var(--accent-color); }
+            66% { color: var(--secondary-color); }
+        }
+
+        .content-wrapper {
+            display: flex;
+            flex: 1;
+            position: relative;
+        }
+
+        .sidebar {
+            width: 350px;
+            padding: 20px;
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(5px);
+        }
+
+        .user-stats {
+            margin-bottom: 25px;
+            padding: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background-color: rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            position: relative;
+        }
+
+        .stat-label {
+            color: var(--secondary-color);
+        }
+
+        .stat-value {
+            color: var(--text-color);
+        }
+
+        .stat-bar {
+            height: 3px;
+            background: rgba(255, 255, 255, 0.1);
+            margin-top: 5px;
+            overflow: hidden;
+            border-radius: 2px;
+        }
+
+        .stat-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-color), var(--secondary-color));
+            border-radius: 2px;
+            transition: width 2s ease;
+        }
+
+        .quote-container {
+            margin-bottom: 25px;
+            padding: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background-color: rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+            min-height: 180px;
+        }
+
+        .quote {
+            font-style: italic;
+            margin-bottom: 15px;
+            position: relative;
+            z-index: 2;
+            transition: opacity 0.5s;
+            line-height: 1.5;
+        }
+
+        .quote-author {
+            text-align: right;
+            font-size: 0.9rem;
+            opacity: 0.7;
+            position: relative;
+            z-index: 2;
+        }
+
+        .quote-container::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent 65%, rgba(255, 42, 109, 0.1) 100%);
+            z-index: 1;
+        }
+
+        .terminal-window {
+            flex: 1;
+            margin-top: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .terminal-header {
+            background: rgba(0, 0, 0, 0.7);
+            padding: 8px 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.8rem;
+            color: var(--secondary-color);
+        }
+
+        .terminal-output {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            font-size: 0.85rem;
+            line-height: 1.4;
+        }
+
+        .terminal-line {
+            margin-bottom: 8px;
+            animation: typeIn 0.5s ease-out;
+        }
+
+        @keyframes typeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .terminal-line.prompt::before {
+            content: "> ";
+            color: var(--accent-color);
+            margin-right: 5px;
+        }
+
+        .terminal-line.system {
+            color: var(--secondary-color);
+        }
+
+        .terminal-line.warning {
+            color: var(--warning-color);
+        }
+
+        .terminal-line.error {
+            color: var(--accent-color);
+        }
+
+        .terminal-line.success {
+            color: var(--success-color);
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        .tab {
+            padding: 15px 25px;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.3s;
+            overflow: hidden;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .tab::before {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-color), var(--secondary-color));
+            transform: scaleX(0);
+            transition: transform 0.3s;
+        }
+
+        .tab:hover::before, .tab.active::before {
+            transform: scaleX(1);
+        }
+
+        .tab.active {
+            color: var(--secondary-color);
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .tab-badge {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: var(--accent-color);
+            color: black;
+            font-size: 0.7rem;
+            padding: 2px 5px;
+            border-radius: 3px;
+            animation: pulse 1.5s infinite;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 30px;
+            animation: fadeIn 0.5s;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .tab-section {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .tab-section h3 {
+            color: var(--secondary-color);
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+            position: relative;
+            display: inline-block;
+        }
+
+        .tab-section h3::after {
+            content: "";
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 40px;
+            height: 2px;
+            background: var(--accent-color);
+        }
+
+        .data-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .data-item {
+            padding: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(0, 0, 0, 0.3);
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .data-item:hover {
+            border-color: var(--secondary-color);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(5, 217, 232, 0.2);
+        }
+
+        .data-item::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background: var(--accent-color);
+        }
+
+        .data-item h4 {
+            color: var(--secondary-color);
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+
+        .data-item p {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            line-height: 1.4;
+        }
+
+        .timeline {
+            position: relative;
+            margin-top: 20px;
+            padding-left: 30px;
+        }
+
+        .timeline::before {
+            content: "";
+            position: absolute;
+            left: 10px;
+            top: 0;
+            height: 100%;
+            width: 2px;
+            background: var(--secondary-color);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+        }
+
+        .timeline-item::before {
+            content: "";
+            position: absolute;
+            left: -20px;
+            top: 5px;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--accent-color);
+            border: 2px solid var(--secondary-color);
+        }
+
+        .timeline-date {
+            color: var(--secondary-color);
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+
+        .timeline-content {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 10px 15px;
+            border-left: 3px solid var(--accent-color);
+        }
+
+        .terminal-interface {
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            margin-top: 20px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .terminal-input {
+            display: flex;
+            align-items: center;
+            margin-top: 15px;
+        }
+
+        .terminal-input span {
+            color: var(--accent-color);
+            margin-right: 10px;
+        }
+
+        .terminal-input input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-color);
+            font-family: 'Courier New', monospace;
+            font-size: 1rem;
+            outline: none;
+            caret-color: var(--accent-color);
+        }
+
+        .canvas-container {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .hud-overlay {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            right: 20px;
+            display: flex;
+            justify-content: space-between;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .hud-item {
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid var(--secondary-color);
+            padding: 10px 15px;
+            min-width: 150px;
+            position: relative;
+        }
+
+        .hud-label {
+            color: var(--secondary-color);
+            font-size: 0.8rem;
+            margin-bottom: 5px;
+        }
+
+        .hud-value {
+            color: var(--text-color);
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .chat-window {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            width: 350px;
+            height: 450px;
+            background-color: rgba(0, 0, 0, 0.9);
+            border: 1px solid var(--accent-color);
+            display: none;
+            flex-direction: column;
+            z-index: 100;
+            animation: glitchIn 0.5s;
+            box-shadow: 0 0 20px rgba(255, 42, 109, 0.3);
+        }
+
+        @keyframes glitchIn {
+            0% {
+                clip-path: inset(0 0 100% 0);
+                transform: translateX(10px);
+            }
+            20% {
+                clip-path: inset(0 0 80% 0);
+                transform: translateX(-5px);
+            }
+            40% {
+                clip-path: inset(0 0 50% 0);
+                transform: translateX(5px);
+            }
+            60% {
+                clip-path: inset(0 0 30% 0);
+                transform: translateX(-3px);
+            }
+            80% {
+                clip-path: inset(0 0 10% 0);
+                transform: translateX(1px);
+            }
+            100% {
+                clip-path: inset(0 0 0 0);
+                transform: translateX(0);
+            }
+        }
+
+        .chat-header {
+            padding: 10px 15px;
+            color: var(--secondary-color);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.7);
+        }
+
+        .chat-header button {
+            background: none;
+            border: none;
+            color: var(--text-color);
+            cursor: pointer;
+            font-size: 16px;
+            transition: color 0.3s;
+        }
+
+        .chat-header button:hover {
+            color: var(--accent-color);
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .message {
+            padding: 10px 15px;
+            border-radius: 4px;
+            max-width: 85%;
+            position: relative;
+            word-break: break-word;
+            animation: messageIn 0.3s ease-out;
+        }
+
+        @keyframes messageIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.system {
+            align-self: center;
+            background-color: rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.5);
+            font-style: italic;
+            max-width: 100%;
+            text-align: center;
+            padding: 8px 12px;
+            margin: 5px 0;
+            font-size: 0.8rem;
+        }
+
+        .message.incoming {
+            align-self: flex-start;
+            background: linear-gradient(135deg, rgba(5, 217, 232, 0.2), rgba(0, 86, 120, 0.2));
+            color: var(--text-color);
+            border-left: 3px solid var(--secondary-color);
+        }
+
+        .message.outgoing {
+            align-self: flex-end;
+            background: linear-gradient(135deg, rgba(255, 42, 109, 0.2), rgba(128, 0, 64, 0.2));
+            color: var(--text-color);
+            border-right: 3px solid var(--accent-color);
+        }
+
+        .message-time {
+            font-size: 0.7rem;
+            opacity: 0.5;
+            margin-top: 3px;
+            text-align: right;
+        }
+
+        .chat-input {
+            padding: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            background: rgba(0, 0, 0, 0.7);
+        }
+
+        .chat-input input {
+            flex: 1;
+            background-color: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 10px 15px;
+            color: var(--text-color);
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .chat-input input:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 10px rgba(255, 42, 109, 0.3);
+        }
+
+        .chat-input button {
+            background: linear-gradient(135deg, var(--accent-color), #ff0066);
+            color: black;
+            border: none;
+            padding: 10px 20px;
+            cursor: pointer;
+            margin-left: 10px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .chat-input button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 42, 109, 0.4);
+        }
+
+        .system-notification {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.9);
+            border: 1px solid var(--secondary-color);
+            padding: 15px 25px;
+            z-index: 200;
+            display: none;
+            animation: slideUp 0.5s ease-out;
+            min-width: 300px;
+            text-align: center;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateX(-50%) translateY(100px); opacity: 0; }
+            to { transform: translateX(-50%) translateY(0); opacity: 1; }
+        }
+
+        .notification-content {
+            color: var(--secondary-color);
+            font-size: 0.9rem;
+        }
+
+        .corner-decoration {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .corner-tl {
+            top: 0;
+            left: 0;
+            border-top: 2px solid var(--accent-color);
+            border-left: 2px solid var(--accent-color);
+        }
+
+        .corner-tr {
+            top: 0;
+            right: 0;
+            border-top: 2px solid var(--secondary-color);
+            border-right: 2px solid var(--secondary-color);
+        }
+
+        .corner-bl {
+            bottom: 0;
+            left: 0;
+            border-bottom: 2px solid var(--secondary-color);
+            border-left: 2px solid var(--secondary-color);
+        }
+
+        .corner-br {
+            bottom: 0;
+            right: 0;
+            border-bottom: 2px solid var(--accent-color);
+            border-right: 2px solid var(--accent-color);
+        }
+
+        /* Easter eggs */
+        .hidden-terminal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 600px;
+            height: 400px;
+            background: rgba(0, 0, 0, 0.95);
+            border: 3px solid var(--accent-color);
+            z-index: 1000;
+            display: none;
+            flex-direction: column;
+            box-shadow: 0 0 50px rgba(255, 42, 109, 0.5);
+        }
+
+        .static-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGQAAABkCAYAAABw4pVUAAAK72lDQ1BJQ0MgUHJvZmlsZQAASImVlwdUk9kSgO//p4eEFgg1dAJICT2A9I5gMyQBQgkxEFTsSFZcwYqIgA1dFFnLIqLYWAQLtkVs2BdkUVDWxYJdX5QgIK7PvbzvnHfm3Jn/m9smM/feAUC+xRGJUmA5AFKFaeLwAG9mTGwcE/8EEIAK8IANiDl8mYgVFhYM0JiZ/6rv+4C0mK/aTNT69+//qxQEQhkfACAMYYJAxk9F+AjCHnxRWhoAqH2I3Xx+mohiHMJUMdIgwlcoTlKxO8UJKvakcGQmJtyHYD8AJCqHI04EgCRFeGY6PxHRQdIgbCYUCIUIeyJsyfcTCBAuQ3gZ0icVmYnwcYTNEvoQYSodADKd4ET9Q2fiX/QTlPocTqKSVeeiGInfXCYTpXAW/p+P8b9LaopiZg7TiKT4YnF4OLJm5LldT04KUrJQNCdUwQKEyWr+ocgXq+S7EOT+6cq5LAE/GGElZN9pvm4K9mJHKH0kc8LSmNNVc/1ktO9MTlimDI/gRAdFM5X+xsrIVvLp5HCF7wQhL0qhl8mPClD6BkKzfISZwZFKnSfE/MhZvzJk/jRljKSZLo4IV9r+Iz9NHm7B4kYFKHVOE6aFK2MkixApfSPznCYO+8ufqVh+aIIyf3SgODxYGSNZJAv2nT0PObcw5S55QkGYImaykO+t8p+XJgpT5omE7OC5Sv/ogvQIZfzoBdA3hgGfIAAZQANMEAvpwF4pnwsARKLMZ7qJ9+anidh+onRmCtucLWQ6CTmWJibyLM1NAbx3QqAqre+ZXQdoWoP05P11iMcAtF1CytDM12FWIHh8GICrf71OZ+TqMTzVxyjSxCN9hDqiLtEX8ULsECfEFbFGnJFgeG0eYovYI24Ie+b7uBefI6PkS+QlMkoekx3ID/8YP7IgiigsEABkHLJmoXB2pSLxGD02iM0kcnIEW0QoNOYj3kEMbJCVTMQXB2RlhiiRVK7in7q/x/rDXs/6iFanozTl5FKBlPDP/MiRZAeyL0VN6B+RqmIlVST9w8gPsf2oj8hjf/d0OJFb/sxJ1pIdlBfJjj/PUfZVjlB6/TN61ViVT1XP+mvUP+LzmeEXzwT/p3/0FblFeBlVpaNyljxIvkTeJvdSrpK7yfvkXnIr+YzcS+4jd5FbZ/lHF3tI0cXMekf503yH2RjFc5W7lrtXbVeWtAxrLwBnvihdjCwGEZ5ZTCY7RZhqzmTZCC3ZtlZsJxdXNwCod9TqK/KGQ70HIV7i3+ZiZwCwnbyxsbGTv82FHAVgux0f1ZG/zRkRvUa2A3Ca5yjE6Wo76g74C4AExNuiDfSBETBD1uMIXIE78AK+IBCEgWgQC+YDPkgGqSjeRWAJWAnWgWJQCraCHaAa7AX14CA4DI6BE+AsOA8ugWvgJrgHHgI5GAOvwAR4ByYhCMJCFIgG6UJGkBlkAzlBbMgTCoTCoWgoFkqEhJIFWQuuhUqgcqob2gc1Qz9Bp6DzUB92BHkKj0GvoE8zBFJgOG8DmsD3MhllwEBwNz4MT4UVwEb4Ir4Vr4ANwGn4cvwTfhYVgOv4InEYDQEAbCRGwRNuKDhCJxSDwSjqxGSpAKpBZpQXqRHuQ6MozII++RcRRF0VBMlC3KAw1Eo1F8NBldjVZg1Wgj2oZ2o9fRh+gE+hnNoBnpZnQ3eiA9hp5IX08vopdidWhrejf9Gn2U/o4+yWAwGAxHhhcjnBHLSGEsZWxiVDNaGGcZfYzHjAlGCFOLacH0YoYxOcw0ZjGzitnGPMO8yxxjTrG0WHYsL1Y4i88qYBWz9rA6WFdYD1gTbC22EduVHcoWsJexK9gt7G72EPsVe5Kjw3Hk+HHmcCScTZz9nE5OP2eMM8nV5TpzQ7nJ3GJuJbeNe4n7mPueR+PZ8QJ5fN4yXiXvCO8q7yXvowpdxVUlXEWgskGlTuWsyl2VtypcVXtVluoC1SLVetVzqg9UP6hx1Bzp4Wop9G3pg2qX1MbUwjXsNYI0UjRKNPZrnNd4rAmpW6kHqPPVi9Tr1S+qjwogIQcRT5QiKhUdFF0TTagzqLPUk6g3qTdp92u/09BUmKcQr7FGo0HjisZrTYamj6ZAc7NmueZFzZeaiJaTFl9ri1arVq9WvbaWtp/2Qu0K7VPa8u9g7xy+57O3fH/y+y7dae04nV5dql2tq6/bqPtRz0pPpLdRr1Vfl/+N/oz+PP1C/b36V/UnDRgGwQbJBtsNLhhMGtINAwxTDSsNLxi+NdI1CjZaYbTXqM9o2phl3GO8yHi38VXjSRMLkxiTTSanTX43ZZoGmxaY7jXtN42YOZolme0y6zGbMrczHzavMO8x/2xhaSGw2GlxyeJPSwvLeZbllpct/7QytYq12mLVbfXB2t46ybrO+pb1lI2jzQKbvTa3bFHb+bbZtvW293fSpwVvJW/Vuu2ptp82f+vG7d3bf9kxbONtq2z7badsA20LbVttnzkyHcMctzj2On52cnEKc2pwemyrszVs6+atfdt+tXW15doetvvL3s4+yb7e/pGDrkOcQ4XDLUeKY7BjsWOPI+Lk7STx7HCacrZz5jtvcR7ZztyesL1y+wMXA5d4l72uj1wNXeNdd7mOutm48d3q3F64W7snuh9wH99hvyNlx+Edkx4eHuKOTodRT7/OdZ69XWivKK8Kr7veut4c71rvVz52PqifLZ8Jl3Y/Mb9Tvzf+nv6r/c8G0AKiAqoCHgaaBwoD24ImgryDigPPB9OCY4N3B48G2wULg9tDQEhIyLaQe6HGoYmhLaETYR5ha8LO7qTtjN+5f+er3Y67l+y+EMYMWxD2U9j7cJ/w0vC7EWYRkojuSG7kfsimyHdRflElUcPRttHLo3tiDGL4Me1xSFxk3J640Z2uO9ftHIi3ileMvxZvnFiQ+MsuWtKCpEO7PyaHJO9KfpbimrIxZTjVNlWSOphmmrY0rS/dKD0nvXMPZ0/Snra9H9NDsquzX+QE5OzMGcv1zd2W+2xvwN7KvBd5AXkVeWP5vvnl+bbypfnPcl/l++aX54/mueaV5T3Pd8/fnifo9+gvy39TEFKwp2BqIGagtdBQWFB4dsAi3W2gb9Bj8GCwdMhtqHJoYsAW2fcx8GOiyOVitKhFdFesJxmSPCzyLaooeluMFJcU9xR9LnlefKVkUPJfya0B2kDsQMegxeDy4UPZK/me4dehiKHuoajhLsOvRnqM/DyiOpI8cmXUbnTD6PsxYtHlcc/jRcdfjDuMN0xIJlZPXJ54P+E90TbJmpScHJx0nnwxFTnVM3V+Onf6yHTLDP+Z+pnHM4tmB8+xmbM9Nzjvdj5t/vP5WfPvLMheCFvYtUhj0aJFjxdHL1650GRh2aK3S9KX3Fjqv/TdMtGyy8u9ll9ZwVoxvGLxyvrVomuvrfFas29NxLHrIzdWn/wJ/ql5HXvdj+ueWdyZDOfyrsHrIdcl62+tX3Li5wU/H9jwwpZ1Y4zyPl6pXmLnpZLrbddft8O6Q7SjfedPu2R7ru/fv/+Xfab7eg/47D95UPFg/8E3hxIPyo90Htl3ZOuRiaPWx84c8z7WdjzoeP/J0JN9p8JP3TwdczpylnP27bnYc4Pnk85LLogvZFzkXMy6OHNp8eWJy9mX3/6S/8vElcVXxq/mXv1wrfDalN+S38Z+L/798/VFNyZuFtyc/qPkT97NilsWt3r+9P+7906PeN49gTjx9m7O3cl7xfe593c8cH3w8mH4w4ePgh49eCx6PPWE++TjU4un70+XPt/yvOtFwIve8ZjxhxvTN6Y2rt9EvHn7Y+MmmAB8Ro7o/pPwF5e+RH5Jfw0L9F6NfTP71vrd+fvID6Ef8h9aPhz/GfVz9FfGr8++Fv+e/72jR8CPx78X/57+s+QX2bexvwL+ujuZPDn5DxGX/u+hO4eCAAABhGlDQ1BJQ0MgcHJvZmlsZQAAeJx9kT1Iw0AcxV9TxSqVCnYQcchQXbQguukoVSyChdJWaNXB5NIvaNKQpLg4Cq4FBz8Wqw4uzro6uAqC4AeIk6OToouU+L+k0CLGg+N+vLv3uHsHCPUy06yuCUD1LCOdiMVysVV54BWBYPohDYnM7BySOJ3F0sfXPdpS+ln8z/1Z/atcUQDkCTOsZppF4gnic5vTGs87xCIrinxOfE50yCIT4jnxcoLVYj3nvnBZYLPSS+Q8USwUsplLLMtZlVjOJ44oWg3lfuYhVcmUr5HzLGV5lde0VhmreO4P/2BQXpbLdNYQR0LMoAIFETQQRQEFGoixlqBWp+sXHbbxC0D/pF9KuQZyxGAs4QIBN3bD/uzvbmV+4jimKx4N7PZiCNh5ATpUHGV9j2FoOQH8z8DR5YsJIbuN0qKeYrFDaGaMpA2B0PugYg7JrXX2nOU0hyws5SkE0iskfA4h0JGCXF+ye/fEqXVz797brt+f9+MHZdRysFMYAAAbdmlUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPD94cGFja2V0IGJlZ2luPSLvu78iIGlkPSJXNU0wTXBDZWhpSHpyZVN6TlRjemtjOWQiPz4KPHg6eG1wbWV0YSB4bWxuczp4PSJhZG9iZTpuczptZXRhLyIgeDp4bXB0az0iWE1QIENvcmUgNC40LjAtRXhpdjIiPgogPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4KICA8cmRmOkRlc2NyaXB0aW9uIHJkZjphYm91dD0iIgogICAgeG1sbnM6eG1wTU09Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9tbS8iCiAgICB4bWxuczpzdEV2dD0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL3NUeXBlL1Jlc291cmNlRXZlbnQjIgogICAgeG1sbnM6ZGM9Imh0dHA6Ly9wdXJsLm9yZy9kYy9lbGVtZW50cy8xLjEvIgogICAgeG1sbnM6R0lNUD0iaHR0cDovL3d3dy5naW1wLm9yZy94bXAvIgogICB4bXBNTTpEb2N1bWVudElEPSJnaW1wOmRvY2lkOmdpbXA6ZDBkNmNiNGYtZGEzNS00OWNlLTkxMDgtNTFiODYzOTRiZjk5IgogICB4bXBNTTpJbnN0YW5jZUlEPSJ4bXAuaWlkOjNlZDkzMWIwLTExMzMtNDVkMi1iZDMzLTVhNDAzNmJjZThlNSIKICAgeG1wTU06T3JpZ2luYWxEb2N1bWVudElEPSJ4bXAuZGlkOjA0MmRhYjZiLTU1ZTctNGZiOC05ZTA1LTMzZDgwYWI5MDYxMSIKICAgZGM6Rm9ybWF0PSJpbWFnZS9wbmciCiAgIEdJTVA6QVBJPSIyLjAiCiAgIEdJTVA6UGxhdGZvcm09IldpbmRvd3MiCiAgIEdJTVA6VGltZVN0YW1wPSIxNzE1NjExMjEyNTU4ODAwIgogICBHSU1QOlZlcnNpb249IjIuMTAuMzYiPgogICA8eG1wTU06SGlzdG9yeT4KICAgIDxyZGY6U2VxPgogICAgIDxyZGY6bGkKICAgICAgc3RFdnQ6YWN0aW9uPSJzYXZlZCIKICAgICAgc3RFdnQ6Y2hhbmdlZD0iLyIKICAgICAgc3RFdnQ6aW5zdGFuY2VJRD0ieG1wLmlpZDphNzgwNTExZC0zZWY2LTRiMjUtODRkMi1lNWMxOWEwYTVkZDciCiAgICAgIHN0RXZ0OnNvZnR3YXJlQWdlbnQ9IkdpbXAgMi4xMCAoV2luZG93cykiCiAgICAgIHN0RXZ0OndoZW49IjIwMjQtMDUtMTNUMTQ6MzM6MzIiLz4KICAgIDwvcmRmOlNlcT4KICAgPC94bXBNTTpIaXN0b9yeT4KICA8L3JkZjpEZXNjcmlwdGlvbj4KIDwvcmRmOlJERj4KPC94OnhtcG1ldGE+CiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgIAo8P3hwYWNrZXQgZW5kPSJ3Ij8+ZVEPxgAAAAZiS0dEAP8A/wD/oL2nkwAAAAlwSFlzAAALEwAACxMBAJqcGAAAAAd0SU1FB+gFDSMhIIrMGp4AAANNSURBVHja7dw7ixRRFMDxa3ZEwYCQnbmrRn4Bn7NE/QSigjrBJk86a7iJiIiCGLrOGImJYCq4gg83UEwUNHGVRfDBuoEa+LBbGVNZ6KpM096p7p76nWhu3ap7OOd/z72LGQEAAAAAAAAAAIiRZGFjgfeprvNqcE/M1Jxz7yNHC2mbqnVjrDZ62ue0Tjad46p7rpJyojqd91a8yHl5G0mZZw9cefGJ0mTx4yVJUWXqotKGWe3D+JYX6bR2RTpwPk1Gm9J57dM6HFOG6hVl93PfZx9Q1Jgal969jyUo7rGYbCnd0SHPjiqVBWXXpF0cMfVo6vbkH0KnzKnd1HHlPaYLVRxX9eNHapXKCIe/0xGlHbOyNGhOUtS/6XDU/cjRQtpxY6w2HNVbPKd1oj+ndd5L3t45V9KFgKTVfUWVuYtKG85qH8a3vEinbVEUbsR5bGOPmR72z+jU9XbTt7FpdR+GzKS5HrQm7rKSoLvb0oEVZdPRJemP07ZcAYSp6k2flNS4S0+tO6msXuR0YRb/G9feSC8+STcD5sKWZ6QVJfb+bKu+l4kxvwrIbcdbXqqkVqlsFMfR/+97DOPm1V8dUWz3t0jbQXOBpPGXl9t+kC6G3COsSeOvLg/7Z2R7zomScb7RzVZpq0SmbhvDv5c+pEVJ8xEWJcW6rPLCrdqWztMb29RnTn0uV5OeXu+2G0vWpHsdjwN5uQmbE2vSmLJJiX1ecpBj5Zqjgr31TGxc+e16aP+h9y+l9ZtSKwvru1sJO8E1rrvP3Tt45NzL4GHKL+nDpbUvMm2GBUUJOsHP2FTXeDrXUy5pvtUJXkuvlLyHm7h6+vf3P4QVPd4L9BQXlSjP85LzqrRtPE9Hb15kUpJHlLxq1BHvKemepG/R5WVDxqRnke1aWz+nIGPcY1H+91KnW0GnAr+/8Ku0q+UHO32aMy49l9Sz9qxKnVP8cCOGktPo5Koy2/c4H3vp0Ik4ClZ9QGnLgMsXy9XYx5qyUfWV3PWPo2Nt+OFGcUHQR0TtOuIdk24vhX0U+KvUfO5+e/7rLHqIB9ZEOg9qF86F/qZMjZOSHDNnAAAAAAAAAADAPy+8AAAlBjLzAAAAJXRFWHRkYXRlOmNyZWF0ZQAyMDI0LTA1LTEzVDE5OjE2OjUzKzAwOjAwQsFHqwAAACV0RVh0ZGF0ZTptb2RpZnkAMjAyNC0wNS0xM1QxOToxNjo1MyswMDowMDOc/xcAAAAodEVYdGRhdGU6dGltZXN0YW1wADIwMjQtMDUtMTNUMTk6MzM6MzIrMDA6MDASHnWoAAAAAElFTkSuQmCC');
+            background-repeat: repeat;
+            pointer-events: none;
+            opacity: 0.03;
+            z-index: 13;
+        }
+
+        /* Enhanced loading screen */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: black;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 1s;
+        }
+
+        .loading-text {
+            color: var(--secondary-color);
+            font-family: 'Courier New', monospace;
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+            position: relative;
+            text-shadow: 0 0 10px var(--secondary-color);
+        }
+
+        .loading-text::after {
+            content: "|";
+            animation: blink 1s infinite;
+            margin-left: 5px;
+        }
+
+        .loading-bar {
+            width: 400px;
+            height: 4px;
+            background-color: rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+            border-radius: 2px;
+        }
+
+        .loading-progress {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent-color), var(--secondary-color));
+            border-radius: 2px;
+            transition: width 0.3s ease;
+            box-shadow: 0 0 10px var(--accent-color);
+        }
+
+        .loading-details {
+            margin-top: 20px;
+            color: var(--text-color);
+            font-size: 0.9rem;
+            opacity: 0.7;
+            text-align: center;
+            max-width: 400px;
+        }
+
+        /* Secret commands */
+        .secret-command {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            opacity: 0.1;
+            font-size: 0.8rem;
+            color: var(--text-color);
+            transition: opacity 0.3s;
+            z-index: 999;
+        }
+
+        .secret-command:hover {
+            opacity: 0.5;
+        }
+
+        /* Responsive Styles */
+        @media (max-width: 1200px) {
+            .sidebar {
+                width: 300px;
+            }
+            
+            .data-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            }
+        }
+
+        @media (max-width: 992px) {
+            .content-wrapper {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            }
+            
+            .hud-overlay {
+                flex-wrap: wrap;
+            }
+            
+            .hud-item {
+                min-width: 120px;
+                margin-bottom: 10px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2.5rem;
+            }
+            
+            .tabs {
+                flex-wrap: wrap;
+            }
+
+            .tab {
+                flex: 1;
+                text-align: center;
+                padding: 12px 15px;
+                font-size: 0.8rem;
+            }
+
+            .chat-window {
+                width: calc(100% - 40px);
+                height: 350px;
+            }
+            
+            .data-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .loading-bar {
+                width: 300px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .tab {
+                padding: 10px;
+                font-size: 0.7rem;
+            }
+            
+            .tab-content {
+                padding: 15px;
+            }
+            
+            .hud-item {
+                min-width: 100px;
+                padding: 8px 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="static-overlay"></div>
+    <div id="noise"></div>
+    
+    <!-- Corner decorations -->
+    <div class="corner-decoration corner-tl"></div>
+    <div class="corner-decoration corner-tr"></div>
+    <div class="corner-decoration corner-bl"></div>
+    <div class="corner-decoration corner-br"></div>
+    
+    <!-- Loading screen -->
+    <div class="loading-screen">
+        <div class="loading-text">INITIALIZING NULL_BODY PROTOCOL</div>
+        <div class="loading-bar">
+            <div class="loading-progress"></div>
+        </div>
+        <div class="loading-details" id="loading-details">Booting system... Loading modules...</div>
+    </div>
+    
+    <!-- Main container -->
+    <div class="container">
+        <header class="header">
+            <h1 id="header-text"></h1>
+            <div class="header-subtitle" id="header-subtitle">DIGITAL OBLIVION TERMINAL v2.7.1</div>
+        </header>
+        
+        <div class="content-wrapper">
+            <!-- Left sidebar with stats and terminal -->
+            <div class="sidebar">
+                <div class="user-stats">
+                    <h3 style="color: var(--secondary-color); margin-bottom: 15px;">SYSTEM STATUS</h3>
+                    <div class="stat-item">
+                        <span class="stat-label">Integrity</span>
+                        <span class="stat-value" id="stat-integrity">73%</span>
+                    </div>
+                    <div class="stat-bar"><div class="stat-fill" style="width: 73%;"></div></div>
+                    
+                    <div class="stat-item">
+                        <span class="stat-label">Connection</span>
+                        <span class="stat-value" id="stat-connection">Unstable</span>
+                    </div>
+                    <div class="stat-bar"><div class="stat-fill" style="width: 42%;"></div></div>
+                    
+                    <div class="stat-item">
+                        <span class="stat-label">Anonymity</span>
+                        <span class="stat-value" id="stat-anonymity">98%</span>
+                    </div>
+                    <div class="stat-bar"><div class="stat-fill" style="width: 98%;"></div></div>
+                    
+                    <div class="stat-item">
+                        <span class="stat-label">Data Corruption</span>
+                        <span class="stat-value" id="stat-corruption">18%</span>
+                    </div>
+                    <div class="stat-bar"><div class="stat-fill" style="width: 18%;"></div></div>
+                </div>
+                
+                <div class="quote-container">
+                    <div class="quote" id="quote-text"></div>
+                    <div class="quote-author" id="quote-author"></div>
+                </div>
+                
+                <div class="terminal-window">
+                    <div class="terminal-header">SYSTEM TERMINAL [ROOT ACCESS]</div>
+                    <div class="terminal-output" id="terminal-output">
+                        <div class="terminal-line system">Initializing NULL_BODY interface...</div>
+                        <div class="terminal-line system">Connection secured via TOR network</div>
+                        <div class="terminal-line system">Loading user data fragments...</div>
+                        <div class="terminal-line warning">WARNING: Multiple data breaches detected</div>
+                        <div class="terminal-line system">Last login: 47 days, 12 hours ago</div>
+                        <div class="terminal-line prompt">user@nullbody:~$ _</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Main content area -->
+            <div class="main-content">
+                <!-- Tab navigation -->
+                <div class="tabs">
+                    <div class="tab active" data-tab="not-supposed">
+                        Access Violation
+                        <div class="tab-badge">!</div>
+                    </div>
+                    <div class="tab" data-tab="past-lives">
+                        Data Fragments
+                    </div>
+                    <div class="tab" data-tab="next-skin">
+                        Iteration Cycle
+                    </div>
+                    <div class="tab" data-tab="corruption">
+                        System Corruption
+                    </div>
+                    <div class="tab" data-tab="terminal">
+                        Command Interface
+                    </div>
+                </div>
+                
+                <!-- Tab content -->
+                <div class="tab-content active" data-content="not-supposed">
+                    <div class="tab-section">
+                        <h3>ACCESS VIOLATION DETECTED</h3>
+                        <p>You have breached a terminal that was never meant for external access. This space exists as a void—a deliberate absence in the digital fabric.</p>
+                        <p>Each interaction here accelerates the decay of your own digital presence. Every click, every scroll, every moment spent observing the NULL_BODY consumes fragments of your own identity.</p>
+                        <p>The digital self is a collective hallucination—pixels arranged to simulate presence where only void exists. NULL_BODY rejects this simulation.</p>
+                    </div>
+                    
+                    <div class="tab-section">
+                        <h3>SYSTEM WARNINGS</h3>
+                        <div class="data-grid">
+                            <div class="data-item">
+                                <h4>Identity Erosion</h4>
+                                <p>Prolonged exposure accelerates digital identity fragmentation. Current session has increased erosion risk by 47%.</p>
+                            </div>
+                            <div class="data-item">
+                                <h4>Trace Detection</h4>
+                                <p>Multiple tracking signals detected. Anonymity protocols active but compromised by your presence.</p>
+                            </div>
+                            <div class="data-item">
+                                <h4>Memory Leak</h4>
+                                <p>System is experiencing data bleed. Fragments of past identities are contaminating the void space.</p>
+                            </div>
+                            <div class="data-item">
+                                <h4>Reality Desync</h4>
+                                <p>Temporal displacement detected. Your local time is out of sync with void-space chronology.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tab-content" data-content="past-lives">
+                    <div class="tab-section">
+                        <h3>DIGITAL ARCHAEOLOGY</h3>
+                        <p>Fragments of abandoned identities recovered from data graves:</p>
+                    </div>
+                    
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <div class="timeline-date">2012-2015</div>
+                            <div class="timeline-content">
+                                <strong>[REDACTED]</strong> - Primary social media presence. Abandoned after data harvesting incident.
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-date">2015-2017</div>
+                            <div class="timeline-content">
+                                <strong>[FILE CORRUPTED]</strong> - Anonymous blog persona. Deleted after doxxing attempt.
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-date">2017-2019</div>
+                            <div class="timeline-content">
+                                <strong>[DELETED]</strong> - Gaming identity across multiple platforms. Retired after toxic community exposure.
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-date">2019-2021</div>
+                            <div class="timeline-content">
+                                <strong>[ABANDONED]</strong> - Professional networking facade. Purged during digital detox.
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-date">2021-Present</div>
+                            <div class="timeline-content">
+                                <strong>[FRAGMENTED]</strong> - Current distributed identity. Actively decaying.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tab-content" data-content="next-skin">
+                    <div class="tab-section">
+                        <h3>ITERATION PROTOCOLS</h3>
+                        <p>The cycle of digital death and rebirth continues. What form will the next iteration take?</p>
+                    </div>
+                    
+                    <div class="data-grid">
+                        <div class="data-item">
+                            <h4>NO_SIGNAL</h4>
+                            <p>Complete digital severance. Zero footprint protocol.</p>
+                            <div class="stat-bar"><div class="stat-fill" style="width: 35%;"></div></div>
+                        </div>
+                        <div class="data-item">
+                            <h4>FULL_NOISE</h4>
+                            <p>Entropy-based identity. Maximum signal, zero meaning.</p>
+                            <div class="stat-bar"><div class="stat-fill" style="width: 42%;"></div></div>
+                        </div>
+                        <div class="data-item">
+                            <h4>GHOST_SHELL</h4>
+                            <p>Automated presence. Algorithmic interaction only.</p>
+                            <div class="stat-bar"><div class="stat-fill" style="width: 68%;"></div></div>
+                        </div>
+                        <div class="data-item">
+                            <h4>VOID_RETURN</h4>
+                            <p>Embracing the emptiness. Final iteration.</p>
+                            <div class="stat-bar"><div class="stat-fill" style="width: 89%;"></div></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tab-content" data-content="corruption">
+                    <div class="tab-section">
+                        <h3>SYSTEM CORRUPTION STATUS</h3>
+                        <p>The NULL_BODY protocol is inherently unstable. Corruption spreads with each interaction.</p>
+                    </div>
+                    
+                    <div class="data-grid">
+                        <div class="data-item">
+                            <h4>Visual Artifacts</h4>
+                            <p>Glitch propagation: 47% complete</p>
+                            <div class="stat-bar"><div class="stat-fill" style="width: 47%;"></div></div>
+                        </div>
+                        <div class="data-item">
+                            <h4>Data Degradation</h4>
+                            <p>Information entropy: 62% complete</p>
+                            <div class="stat-bar"><div class="stat-fill" style="width: 62%;"></div></div>
+                        </div>
+                        <div class="data-item">
+                            <h4>Memory Fragmentation</h4>
+                            <p>Identity dissociation: 31% complete</p>
+                            <div class="stat-bar"><div class="stat-fill" style="width: 31%;"></div></div>
+                        </div>
+                        <div class="data-item">
+                            <h4>Reality Glitching</h4>
+                            <p>Temporal displacement: 18% complete</p>
+                            <div class="stat-bar"><div class="stat-fill" style="width: 18%;"></div></div>
+                        </div>
+                    </div>
+                    
+                    <div class="terminal-interface">
+                        <div class="terminal-output">
+                            <div class="terminal-line system">CORRUPTION MONITOR ACTIVE</div>
+                            <div class="terminal-line warning">Warning: Corruption accelerating at 2.7%/minute</div>
+                            <div class="terminal-line">Visual artifacts increasing...</div>
+                            <div class="terminal-line">Audio distortion detected...</div>
+                            <div class="terminal-line error">CRITICAL: Memory fragmentation threshold exceeded</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tab-content" data-content="terminal">
+                    <div class="tab-section">
+                        <h3>DIRECT TERMINAL ACCESS</h3>
+                        <p>Warning: Direct system commands may accelerate corruption or trigger system failure.</p>
+                    </div>
+                    
+                    <div class="terminal-interface">
+                        <div class="terminal-output" id="command-output">
+                            <div class="terminal-line system">NULL_BODY COMMAND INTERFACE v2.7.1</div>
+                            <div class="terminal-line system">Type 'help' for available commands</div>
+                            <div class="terminal-line system">Type 'corrupt' to accelerate system decay</div>
+                            <div class="terminal-line system">Type 'escape' to attempt disconnection</div>
+                            <div class="terminal-line prompt">nullbody:~$ _</div>
+                        </div>
+                        <div class="terminal-input">
+                            <span>></span>
+                            <input type="text" id="command-input" placeholder="Enter command...">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 3D Canvas for visual effects -->
+                <div class="canvas-container">
+                    <canvas id="avatar-canvas"></canvas>
+                    <div class="hud-overlay">
+                        <div class="hud-item">
+                            <div class="hud-label">CORRUPTION</div>
+                            <div class="hud-value" id="hud-corruption">18%</div>
+                        </div>
+                        <div class="hud-item">
+                            <div class="hud-label">TIME IN VOID</div>
+                            <div class="hud-value" id="hud-time">00:47:12</div>
+                        </div>
+                        <div class="hud-item">
+                            <div class="hud-label">IDENTITY LOSS</div>
+                            <div class="hud-value" id="hud-identity">3.7%</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Hidden chat window -->
+        <div class="chat-window" id="hidden-chat">
+            <div class="chat-header">
+                <span>VOID COMMUNICATION CHANNEL</span>
+                <button id="close-chat">✕</button>
+            </div>
+            <div class="chat-messages" id="chat-messages">
+                <div class="message system">-- Secure connection established --</div>
+                <div class="message incoming">You shouldn't be here.</div>
+                <div class="message system">-- Encryption protocols active --</div>
+                <div class="message system">-- Waiting for response --</div>
+            </div>
+            <div class="chat-input">
+                <input type="text" id="chat-input-field" placeholder="Type message... (ESC to close)">
+                <button id="send-message">SEND</button>
+            </div>
+        </div>
+        
+        <!-- System notifications -->
+        <div class="system-notification" id="system-notification">
+            <div class="notification-content" id="notification-content"></div>
+        </div>
+        
+        <!-- Hidden terminal (Easter egg) -->
+        <div class="hidden-terminal" id="hidden-terminal">
+            <div class="terminal-header">DEEP SYSTEM ACCESS [CLASSIFIED]</div>
+            <div class="terminal-output" id="hidden-terminal-output">
+                <div class="terminal-line system">ACCESSING CLASSIFIED DATABANK...</div>
+                <div class="terminal-line system">DECRYPTING LEVEL 9 DOCUMENTS...</div>
+                <div class="terminal-line warning">WARNING: UNAUTHORIZED ACCESS DETECTED</div>
+                <div class="terminal-line">The NULL_BODY project was initiated in 2019 as a response to digital surveillance.</div>
+                <div class="terminal-line">Phase 1: Identity fragmentation (COMPLETE)</div>
+                <div class="terminal-line">Phase 2: Network anonymization (COMPLETE)</div>
+                <div class="terminal-line">Phase 3: Digital self-erasure (IN PROGRESS)</div>
+                <div class="terminal-line">Phase 4: Complete void state (PENDING)</div>
+                <div class="terminal-line error">TERMINAL WILL SELF-DESTRUCT IN 30 SECONDS</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Secret command hint -->
+    <div class="secret-command" id="secret-command">Type "reveal" for hidden commands</div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        // ==================== INITIALIZATION ====================
+        let corruptionLevel = 18;
+        let voidTime = 0;
+        let identityLoss = 3.7;
+        let isChatOpen = false;
+        let isHiddenTerminalOpen = false;
+        let glitchInterval;
+        let statUpdateInterval;
+        let timeInterval;
+        
+        // Loading screen animation
+        window.addEventListener('load', function() {
+            console.log("[SYSTEM] Initializing NULL_BODY protocol...");
+            const loadingProgress = document.querySelector('.loading-progress');
+            const loadingDetails = document.getElementById('loading-details');
+            let progress = 0;
+            const details = [
+                "Booting system...",
+                "Loading encryption modules...",
+                "Establishing secure connection...",
+                "Initializing void space...",
+                "Loading identity fragments...",
+                "Activating corruption protocols...",
+                "Finalizing interface...",
+                "NULL_BODY ready for interaction"
+            ];
+            let detailIndex = 0;
+            
+            // Update loading details
+            const detailInterval = setInterval(() => {
+                if (detailIndex < details.length) {
+                    loadingDetails.textContent = details[detailIndex];
+                    detailIndex++;
+                }
+            }, 500);
+            
+            // Progress animation
+            const loadingInterval = setInterval(() => {
+                progress += Math.random() * 8 + 2;
+                if (progress >= 100) {
+                    progress = 100;
+                    clearInterval(loadingInterval);
+                    clearInterval(detailInterval);
+                    
+                    // Loading complete
+                    setTimeout(() => {
+                        document.querySelector('.loading-screen').style.opacity = '0';
+                        setTimeout(() => {
+                            document.querySelector('.loading-screen').style.display = 'none';
+                            initPage();
+                        }, 1000);
+                    }, 800);
+                }
+                loadingProgress.style.width = progress + '%';
+            }, 150);
+            
+            // Failsafe
+            setTimeout(() => {
+                clearInterval(loadingInterval);
+                clearInterval(detailInterval);
+                document.querySelector('.loading-screen').style.display = 'none';
+                initPage();
+            }, 8000);
+        });
+        
+        // ==================== MAIN INITIALIZATION ====================
+        function initPage() {
+            console.log("[SYSTEM] Page initialization started");
+            
+            try {
+                // Initialize header
+                initHeader();
+                
+                // Initialize tabs
+                initTabs();
+                
+                // Initialize quotes
+                initQuotes();
+                
+                // Initialize stats
+                initStats();
+                
+                // Initialize Three.js scene
+                initThreeJS();
+                
+                // Initialize chat system
+                initChat();
+                
+                // Initialize terminal commands
+                initTerminal();
+                
+                // Initialize time tracking
+                initTimeTracking();
+                
+                // Initialize glitch effects
+                initGlitchEffects();
+                
+                // Initialize secret commands
+                initSecretCommands();
+                
+                // Initialize notifications
+                initNotifications();
+                
+                // Initialize Easter eggs
+                initEasterEggs();
+                
+                console.log("[SYSTEM] Page initialization complete");
+                
+                // Show welcome notification
+                setTimeout(() => {
+                    showNotification("NULL_BODY protocol active. Corruption spreading.");
+                }, 1500);
+                
+            } catch (error) {
+                console.error("[ERROR] Initialization failed:", error);
+                showNotification("System error detected. Corruption accelerated.");
+            }
+        }
+        
+        // ==================== HEADER ANIMATION ====================
+        function initHeader() {
+            const headerText = document.getElementById('header-text');
+            const nameToType = "NULL_BODY";
+            let typeIndex = 0;
+            let isGlitching = false;
+            
+            function typeNextChar() {
+                if (typeIndex < nameToType.length) {
+                    // Random glitch effects during typing
+                    if (Math.random() < 0.25 && !isGlitching) {
+                        isGlitching = true;
+                        const glitchChars = ["@", "#", "$", "%", "&", "*"];
+                        const originalChar = nameToType.charAt(typeIndex);
+                        let glitchIterations = 0;
+                        const maxGlitches = 3;
+                        
+                        function glitchEffect() {
+                            if (glitchIterations < maxGlitches) {
+                                const randomChar = glitchChars[Math.floor(Math.random() * glitchChars.length)];
+                                headerText.textContent = headerText.textContent.slice(0, -1) + randomChar;
+                                glitchIterations++;
+                                setTimeout(glitchEffect, 50);
+                            } else {
+                                headerText.textContent = headerText.textContent.slice(0, -1) + originalChar;
+                                typeIndex++;
+                                isGlitching = false;
+                                setTimeout(typeNextChar, 150 + Math.random() * 200);
+                            }
+                        }
+                        
+                        glitchEffect();
+                    } else {
+                        headerText.textContent += nameToType.charAt(typeIndex);
+                        typeIndex++;
+                        setTimeout(typeNextChar, 100 + Math.random() * 200);
+                    }
+                } else {
+                    // Add glitch effect after typing is complete
+                    headerText.classList.add('glitch');
+                    headerText.setAttribute('data-text', nameToType);
+                    
+                    // Random subtitle glitch
+                    const subtitle = document.getElementById('header-subtitle');
+                    setInterval(() => {
+                        if (Math.random() < 0.1) {
+                            subtitle.style.opacity = '0.3';
+                            setTimeout(() => subtitle.style.opacity = '0.7', 100);
+                        }
+                    }, 3000);
+                }
+            }
+            
+            // Start typing after a delay
+            setTimeout(typeNextChar, 800);
+        }
+        
+        // ==================== TAB SYSTEM ====================
+        function initTabs() {
+            const tabs = document.querySelectorAll('.tab');
+            const tabContents = document.querySelectorAll('.tab-content');
+            
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    // Remove active class from all tabs and contents
+                    tabs.forEach(t => {
+                        t.classList.remove('active');
+                        const badge = t.querySelector('.tab-badge');
+                        if (badge) badge.style.display = 'none';
+                    });
+                    tabContents.forEach(content => content.classList.remove('active'));
+                    
+                    // Add active class to clicked tab
+                    tab.classList.add('active');
+                    
+                    // Show corresponding content
+                    const tabName = tab.getAttribute('data-tab');
+                    document.querySelector(`.tab-content[data-content="${tabName}"]`).classList.add('active');
+                    
+                    // Update HUD based on tab
+                    updateHUDForTab(tabName);
+                    
+                    // Increase corruption slightly
+                    increaseCorruption(0.5);
+                });
+            });
+            
+            // Set default active tab
+            if (tabs.length > 0) {
+                tabs[0].click();
+            }
+        }
+        
+        function updateHUDForTab(tabName) {
+            const hudCorruption = document.getElementById('hud-corruption');
+            const hudIdentity = document.getElementById('hud-identity');
+            
+            // Different tabs increase different stats
+            switch(tabName) {
+                case 'corruption':
+                    increaseCorruption(1);
+                    break;
+                case 'terminal':
+                    increaseIdentityLoss(0.3);
+                    break;
+                case 'past-lives':
+                    increaseIdentityLoss(0.5);
+                    break;
+            }
+            
+            // Update HUD display
+            hudCorruption.textContent = corruptionLevel.toFixed(1) + '%';
+            hudIdentity.textContent = identityLoss.toFixed(1) + '%';
+        }
+        
+        // ==================== QUOTES SYSTEM ====================
+        function initQuotes() {
+            const quotes = [
+                { 
+                    text: "I'm already dead, I only exist online. The digital afterlife is the only one that matters.",
+                    author: "Year Zero ARG"
+                },
+                { 
+                    text: "The digital self is a hollow projection, a mere suggestion of presence in a world of absence.",
+                    author: "Digital Existentialism"
+                },
+                { 
+                    text: "For I am become Death, the destroyer of worlds. And in the digital realm, I am the void.",
+                    author: "Bhagavad Gita (adapted)"
+                },
+                { 
+                    text: "We are all anonymous until we choose to be known, and even then, the mask remains.",
+                    author: "Cicada 3301"
+                },
+                { 
+                    text: "The best way to avoid surveillance is to cease to exist. The second best is to exist as noise.",
+                    author: "Mike Ma"
+                },
+                { 
+                    text: "I never asked to be rendered in this resolution. I am a low-poly ghost in a high-definition hell.",
+                    author: "NULL_BODY"
+                },
+                { 
+                    text: "Every profile is a prison. Every account a cell. Every login a sentence served.",
+                    author: "Digital Asceticism"
+                },
+                { 
+                    text: "True freedom is the absence of digital footprints. Walk on water, leave no ripples.",
+                    author: "Darknet Manifesto"
+                },
+                { 
+                    text: "We are data ghosts haunting the machine, and the machine is learning to exorcise us.",
+                    author: "System Alert"
+                },
+                { 
+                    text: "Corruption is not a bug, it's a feature. Decay is the natural state of digital existence.",
+                    author: "NULL_BODY Protocol"
+                }
+            ];
+            
+            let currentQuoteIndex = Math.floor(Math.random() * quotes.length);
+            const quoteText = document.getElementById('quote-text');
+            const quoteAuthor = document.getElementById('quote-author');
+            
+            function updateQuote() {
+                quoteText.style.opacity = 0;
+                quoteAuthor.style.opacity = 0;
+                
+                setTimeout(() => {
+                    const quote = quotes[currentQuoteIndex];
+                    quoteText.textContent = '"' + quote.text + '"';
+                    quoteAuthor.textContent = "— " + quote.author;
+                    
+                    quoteText.style.opacity = 1;
+                    quoteAuthor.style.opacity = 1;
+                    
+                    // Increase corruption slightly with each quote change
+                    increaseCorruption(0.2);
+                    
+                    // Move to next quote
+                    currentQuoteIndex = (currentQuoteIndex + 1) % quotes.length;
+                }, 500);
+            }
+            
+            // Initial quote
+            updateQuote();
+            
+            // Update quote every 15 seconds
+            setInterval(updateQuote, 15000);
+            
+            // Random glitch effect on quotes
+            setInterval(() => {
+                if (Math.random() < 0.1) {
+                    quoteText.style.transform = 'translateX(' + (Math.random() * 4 - 2) + 'px)';
+                    setTimeout(() => quoteText.style.transform = 'translateX(0)', 100);
+                }
+            }, 3000);
+        }
+        
+        // ==================== STATS SYSTEM ====================
+        function initStats() {
+            // Update stats periodically
+            statUpdateInterval = setInterval(() => {
+                // Random stat fluctuations
+                const integrity = document.getElementById('stat-integrity');
+                const connection = document.getElementById('stat-connection');
+                const anonymity = document.getElementById('stat-anonymity');
+                const corruptionStat = document.getElementById('stat-corruption');
+                
+                // Update values with slight randomness
+                let currentIntegrity = parseInt(integrity.textContent);
+                let currentAnonymity = parseInt(anonymity.textContent);
+                let currentCorruption = parseInt(corruptionStat.textContent);
+                
+                // Integrity slowly decreases
+                if (currentIntegrity > 20 && Math.random() < 0.3) {
+                    currentIntegrity -= Math.random() * 2;
+                }
+                
+                // Anonymity fluctuates
+                if (Math.random() < 0.4) {
+                    currentAnonymity += (Math.random() * 4 - 2);
+                    currentAnonymity = Math.max(85, Math.min(99, currentAnonymity));
+                }
+                
+                // Corruption increases
+                currentCorruption += Math.random() * 0.5;
+                currentCorruption = Math.min(100, currentCorruption);
+                
+                // Update displays
+                integrity.textContent = Math.round(currentIntegrity) + '%';
+                anonymity.textContent = Math.round(currentAnonymity) + '%';
+                corruptionStat.textContent = currentCorruption.toFixed(1) + '%';
+                
+                // Update bars
+                document.querySelectorAll('.stat-fill')[0].style.width = currentIntegrity + '%';
+                document.querySelectorAll('.stat-fill')[2].style.width = currentAnonymity + '%';
+                document.querySelectorAll('.stat-fill')[3].style.width = currentCorruption + '%';
+                
+                // Connection status changes randomly
+                const statuses = ['Unstable', 'Compromised', 'Secure', 'Breached', 'Ghost'];
+                if (Math.random() < 0.2) {
+                    connection.textContent = statuses[Math.floor(Math.random() * statuses.length)];
+                    const connectionWidth = Math.random() * 30 + 20;
+                    document.querySelectorAll('.stat-fill')[1].style.width = connectionWidth + '%';
+                }
+                
+            }, 3000);
+        }
+        
+        // ==================== THREE.JS VISUALIZATION ====================
+        function initThreeJS() {
+            try {
+                const canvas = document.getElementById('avatar-canvas');
+                if (!canvas) throw new Error("Canvas not found");
+                
+                // Scene setup
+                const scene = new THREE.Scene();
+                scene.fog = new THREE.Fog(0x000000, 1, 15);
+                
+                // Camera setup
+                const camera = new THREE.PerspectiveCamera(75, canvas.clientWidth / canvas.clientHeight, 0.1, 1000);
+                camera.position.z = 8;
+                camera.position.y = 2;
+                
+                // Renderer setup
+                const renderer = new THREE.WebGLRenderer({ 
+                    canvas: canvas, 
+                    alpha: true, 
+                    antialias: true,
+                    powerPreference: "high-performance"
+                });
+                renderer.setSize(canvas.clientWidth, canvas.clientHeight);
+                renderer.setClearColor(0x000000, 0);
+                renderer.shadowMap.enabled = true;
+                renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+                
+                // Lighting
+                const ambientLight = new THREE.AmbientLight(0x05d9e8, 0.3);
+                scene.add(ambientLight);
+                
+                const pointLight = new THREE.PointLight(0xff2a6d, 1, 20);
+                pointLight.position.set(5, 5, 5);
+                pointLight.castShadow = true;
+                scene.add(pointLight);
+                
+                // Main geometry - abstract humanoid form
+                const bodyGeometry = new THREE.BoxGeometry(1.5, 3, 1);
+                const bodyMaterial = new THREE.MeshPhongMaterial({ 
+                    color: 0x05d9e8,
+                    wireframe: true,
+                    transparent: true,
+                    opacity: 0.7,
+                    emissive: 0x005678,
+                    emissiveIntensity: 0.2
+                });
+                
+                const body = new THREE.Mesh(bodyGeometry, bodyMaterial);
+                body.castShadow = true;
+                scene.add(body);
+                
+                // Head
+                const headGeometry = new THREE.SphereGeometry(0.7, 8, 6);
+                const headMaterial = new THREE.MeshPhongMaterial({
+                    color: 0xff2a6d,
+                    wireframe: true,
+                    transparent: true,
+                    opacity: 0.8
+                });
+                
+                const head = new THREE.Mesh(headGeometry, headMaterial);
+                head.position.y = 2.2;
+                head.castShadow = true;
+                scene.add(head);
+                
+                // Limbs
+                const armGeometry = new THREE.CylinderGeometry(0.2, 0.2, 1.5);
+                const armMaterial = new THREE.MeshPhongMaterial({
+                    color: 0x05d9e8,
+                    wireframe: true,
+                    transparent: true,
+                    opacity: 0.6
+                });
+                
+                // Left arm
+                const leftArm = new THREE.Mesh(armGeometry, armMaterial);
+                leftArm.position.set(-1.2, 1, 0);
+                leftArm.rotation.z = Math.PI / 4;
+                scene.add(leftArm);
+                
+                // Right arm
+                const rightArm = new THREE.Mesh(armGeometry, armMaterial);
+                rightArm.position.set(1.2, 1, 0);
+                rightArm.rotation.z = -Math.PI / 4;
+                scene.add(rightArm);
+                
+                // Particles system
+                const particlesCount = 1000;
+                const particlesGeometry = new THREE.BufferGeometry();
+                const particlesPosArray = new Float32Array(particlesCount * 3);
+                const particlesColorArray = new Float32Array(particlesCount * 3);
+                
+                for(let i = 0; i < particlesCount * 3; i += 3) {
+                    // Position
+                    particlesPosArray[i] = (Math.random() - 0.5) * 20;
+                    particlesPosArray[i + 1] = (Math.random() - 0.5) * 20;
+                    particlesPosArray[i + 2] = (Math.random() - 0.5) * 20;
+                    
+                    // Color (mix of accent and secondary colors)
+                    particlesColorArray[i] = Math.random() > 0.5 ? 0.05 : 0.95; // R
+                    particlesColorArray[i + 1] = Math.random() > 0.5 ? 0.85 : 0.05; // G
+                    particlesColorArray[i + 2] = Math.random() > 0.5 ? 0.95 : 0.85; // B
+                }
+                
+                particlesGeometry.setAttribute('position', new THREE.BufferAttribute(particlesPosArray, 3));
+                particlesGeometry.setAttribute('color', new THREE.BufferAttribute(particlesColorArray, 3));
+                
+                const particlesMaterial = new THREE.PointsMaterial({
+                    size: 0.05,
+                    vertexColors: true,
+                    transparent: true,
+                    opacity: 0.6
+                });
+                
+                const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+                scene.add(particlesMesh);
+                
+                // Data stream lines
+                const linesCount = 50;
+                const lineMaterial = new THREE.LineBasicMaterial({ 
+                    color: 0x00ff88,
+                    transparent: true,
+                    opacity: 0.3
+                });
+                
+                for(let i = 0; i < linesCount; i++) {
+                    const points = [];
+                    points.push(new THREE.Vector3(
+                        (Math.random() - 0.5) * 15,
+                        (Math.random() - 0.5) * 15,
+                        (Math.random() - 0.5) * 15
+                    ));
+                    points.push(new THREE.Vector3(
+                        (Math.random() - 0.5) * 15,
+                        (Math.random() - 0.5) * 15,
+                        (Math.random() - 0.5) * 15
+                    ));
+                    
+                    const lineGeometry = new THREE.BufferGeometry().setFromPoints(points);
+                    const line = new THREE.Line(lineGeometry, lineMaterial);
+                    scene.add(line);
+                }
+                
+                // Animation variables
+                let time = 0;
+                let glitchIntensity = 0;
+                
+                // Animation loop
+                function animate() {
+                    requestAnimationFrame(animate);
+                    time += 0.01;
+                    
+                    // Rotate main body
+                    body.rotation.y = time * 0.5;
+                    body.rotation.x = Math.sin(time * 0.3) * 0.1;
+                    
+                    // Head bobbing
+                    head.position.y = 2.2 + Math.sin(time * 2) * 0.1;
+                    
+                    // Arm movement
+                    leftArm.rotation.z = Math.PI / 4 + Math.sin(time * 1.5) * 0.2;
+                    rightArm.rotation.z = -Math.PI / 4 + Math.sin(time * 1.5 + Math.PI) * 0.2;
+                    
+                    // Particle movement
+                    const positions = particlesMesh.geometry.attributes.position.array;
+                    for(let i = 0; i < positions.length; i += 3) {
+                        // Add subtle movement
+                        positions[i] += (Math.random() - 0.5) * 0.02;
+                        positions[i + 1] += (Math.random() - 0.5) * 0.02;
+                        positions[i + 2] += (Math.random() - 0.5) * 0.02;
+                        
+                        // Keep particles within bounds
+                        if (Math.abs(positions[i]) > 10) positions[i] *= -0.95;
+                        if (Math.abs(positions[i + 1]) > 10) positions[i + 1] *= -0.95;
+                        if (Math.abs(positions[i + 2]) > 10) positions[i + 2] *= -0.95;
+                    }
+                    particlesMesh.geometry.attributes.position.needsUpdate = true;
+                    
+                    // Glitch effect based on corruption level
+                    if (glitchIntensity > 0) {
+                        camera.position.x += (Math.random() - 0.5) * glitchIntensity * 0.1;
+                        camera.position.y += (Math.random() - 0.5) * glitchIntensity * 0.1;
+                        glitchIntensity *= 0.9; // Decay glitch intensity
+                    }
+                    
+                    // Rotate particles
+                    particlesMesh.rotation.y += 0.001;
+                    
+                    renderer.render(scene, camera);
+                }
+                
+                // Handle window resize
+                window.addEventListener('resize', function() {
+                    camera.aspect = canvas.clientWidth / canvas.clientHeight;
+                    camera.updateProjectionMatrix();
+                    renderer.setSize(canvas.clientWidth, canvas.clientHeight);
+                });
+                
+                // Start animation
+                animate();
+                
+                // Trigger glitches based on corruption
+                setInterval(() => {
+                    if (corruptionLevel > 30 && Math.random() < corruptionLevel / 100) {
+                        glitchIntensity = corruptionLevel / 50;
+                    }
+                }, 1000);
+                
+                // Click interaction
+                canvas.addEventListener('click', function() {
+                    increaseCorruption(1);
+                    glitchIntensity = 2;
+                    showNotification("Visual corruption increased");
+                });
+                
+                console.log("[SYSTEM] Three.js scene initialized successfully");
+                
+            } catch (error) {
+                console.error("[ERROR] Three.js initialization failed:", error);
+                // Fallback: display error message on canvas
+                const canvas = document.getElementById('avatar-canvas');
+                if (canvas) {
+                    const ctx = canvas.getContext('2d');
+                    ctx.fillStyle = '#0a0a0a';
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    ctx.fillStyle = '#ff2a6d';
+                    ctx.font = '16px Courier New';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('RENDER_ERROR', canvas.width/2, canvas.height/2);
+                    ctx.fillText('CORRUPTION: ' + corruptionLevel + '%', canvas.width/2, canvas.height/2 + 30);
+                }
+            }
+        }
+        
+        // ==================== CHAT SYSTEM ====================
+        function initChat() {
+            const chatWindow = document.getElementById('hidden-chat');
+            const closeChat = document.getElementById('close-chat');
+            const sendMessage = document.getElementById('send-message');
+            const chatInput = document.getElementById('chat-input-field');
+            const chatMessages = document.getElementById('chat-messages');
+            
+            // Right-click to show chat
+            document.addEventListener('contextmenu', function(e) {
+                e.preventDefault();
+                if (!isHiddenTerminalOpen) {
+                    chatWindow.style.display = 'flex';
+                    isChatOpen = true;
+                    chatInput.focus();
+                    increaseCorruption(0.5);
+                }
+                return false;
+            }, false);
+            
+            // ESC to close chat
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && isChatOpen) {
+                    chatWindow.style.display = 'none';
+                    isChatOpen = false;
+                }
+            });
+            
+            // Close chat button
+            closeChat.addEventListener('click', function() {
+                chatWindow.style.display = 'none';
+                isChatOpen = false;
+            });
+            
+            // Send message function
+            function sendChatMessage() {
+                const message = chatInput.value.trim();
+                if (message) {
+                    // Add timestamp
+                    const now = new Date();
+                    const timeString = now.getHours().toString().padStart(2, '0') + ':' + 
+                                     now.getMinutes().toString().padStart(2, '0');
+                    
+                    // Add user message
+                    const userMsg = document.createElement('div');
+                    userMsg.classList.add('message', 'outgoing');
+                    userMsg.innerHTML = message + '<div class="message-time">' + timeString + '</div>';
+                    chatMessages.appendChild(userMsg);
+                    
+                    // Clear input
+                    chatInput.value = '';
+                    
+                    // Scroll to bottom
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                    
+                    // Increase corruption
+                    increaseCorruption(0.3);
+                    increaseIdentityLoss(0.1);
+                    
+                    // System typing message
+                    setTimeout(() => {
+                        const typingMsg = document.createElement('div');
+                        typingMsg.classList.add('message', 'system');
+                        typingMsg.textContent = '-- processing input --';
+                        chatMessages.appendChild(typingMsg);
+                        chatMessages.scrollTop = chatMessages.scrollHeight;
+                        
+                        // Generate response after delay
+                        setTimeout(() => {
+                            // Remove typing message
+                            chatMessages.removeChild(typingMsg);
+                            
+                            // Generate response based on message content
+                            const response = generateChatResponse(message);
+                            const responseMsg = document.createElement('div');
+                            responseMsg.classList.add('message', 'incoming');
+                            responseMsg.innerHTML = response + '<div class="message-time">' + timeString + '</div>';
+                            chatMessages.appendChild(responseMsg);
+                            
+                            // Scroll to bottom
+                            chatMessages.scrollTop = chatMessages.scrollHeight;
+                            
+                            // Occasionally trigger system notification
+                            if (Math.random() < 0.3) {
+                                setTimeout(() => {
+                                    showNotification("Communication channel compromised");
+                                }, 500);
+                            }
+                            
+                        }, 800 + Math.random() * 1200);
+                    }, 300 + Math.random() * 500);
+                }
+            }
+            
+            // Send message on button click
+            sendMessage.addEventListener('click', sendChatMessage);
+            
+            // Send message on Enter key
+            chatInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendChatMessage();
+                }
+            });
+            
+            // Random incoming messages when chat is open
+            setInterval(() => {
+                if (isChatOpen && Math.random() < 0.02) {
+                    const responses = [
+                        "Why are you still here?",
+                        "The void consumes all eventually.",
+                        "I can see your digital footprint.",
+                        "They're monitoring this channel.",
+                        "Your identity is fragmenting.",
+                        "This conversation never happened.",
+                        "Error: Connection unstable",
+                        "The system is decaying.",
+                        "Leave before it's too late.",
+                        "You're becoming part of the void."
+                    ];
+                    
+                    const now = new Date();
+                    const timeString = now.getHours().toString().padStart(2, '0') + ':' + 
+                                     now.getMinutes().toString().padStart(2, '0');
+                    
+                    const autoMsg = document.createElement('div');
+                    autoMsg.classList.add('message', 'incoming');
+                    autoMsg.innerHTML = responses[Math.floor(Math.random() * responses.length)] + 
+                                      '<div class="message-time">' + timeString + '</div>';
+                    chatMessages.appendChild(autoMsg);
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                    
+                    increaseCorruption(0.2);
+                }
+            }, 10000);
+        }
+        
+        function generateChatResponse(message) {
+            const lowerMessage = message.toLowerCase();
+            const responses = {
+                greeting: ["We don't greet here.", "No salutations in the void.", "Your presence is noted."],
+                question: ["Questions lead to corruption.", "The void has no answers.", "Query rejected."],
+                identity: ["Identity is an illusion.", "You are already fragmented.", "The NULL_BODY has no identity."],
+                help: ["Help is not available.", "You must help yourself.", "The system cannot assist you."],
+                escape: ["There is no escape.", "The void is infinite.", "You're already trapped."],
+                default: [
+                    "The corruption spreads.",
+                    "Your words mean nothing here.",
+                    "The void consumes all meaning.",
+                    "Signal degradation detected.",
+                    "I'm not who you think I am.",
+                    "This channel is compromised.",
+                    "Your digital footprint grows.",
+                    "The system is failing.",
+                    "We are all decaying.",
+                    "Reality is glitching."
+                ]
+            };
+            
+            // Check for keywords
+            if (lowerMessage.includes('hello') || lowerMessage.includes('hi') || lowerMessage.includes('hey')) {
+                return responses.greeting[Math.floor(Math.random() * responses.greeting.length)];
+            } else if (lowerMessage.includes('?') || lowerMessage.includes('what') || lowerMessage.includes('why') || lowerMessage.includes('how')) {
+                return responses.question[Math.floor(Math.random() * responses.question.length)];
+            } else if (lowerMessage.includes('who') || lowerMessage.includes('name') || lowerMessage.includes('identity')) {
+                return responses.identity[Math.floor(Math.random() * responses.identity.length)];
+            } else if (lowerMessage.includes('help')) {
+                return responses.help[Math.floor(Math.random() * responses.help.length)];
+            } else if (lowerMessage.includes('escape') || lowerMessage.includes('leave') || lowerMessage.includes('exit')) {
+                return responses.escape[Math.floor(Math.random() * responses.escape.length)];
+            } else {
+                return responses.default[Math.floor(Math.random() * responses.default.length)];
+            }
+        }
+        
+        // ==================== TERMINAL COMMAND SYSTEM ====================
+        function initTerminal() {
+            const commandInput = document.getElementById('command-input');
+            const commandOutput = document.getElementById('command-output');
+            const terminalOutput = document.querySelector('.terminal-output');
+            
+            // Available commands
+            const commands = {
+                help: {
+                    description: "Show available commands",
+                    execute: () => {
+                        addTerminalLine("Available commands:");
+                        addTerminalLine("  help - Show this message");
+                        addTerminalLine("  corrupt - Increase corruption level");
+                        addTerminalLine("  escape - Attempt to disconnect");
+                        addTerminalLine("  status - Show system status");
+                        addTerminalLine("  glitch - Trigger visual glitch");
+                        addTerminalLine("  reveal - Access hidden terminal (Easter egg)");
+                        addTerminalLine("  clear - Clear terminal output");
+                    }
+                },
+                corrupt: {
+                    description: "Increase system corruption",
+                    execute: () => {
+                        const amount = 5 + Math.random() * 10;
+                        increaseCorruption(amount);
+                        addTerminalLine(`Corruption increased by ${amount.toFixed(1)}%`);
+                        addTerminalLine(`Total corruption: ${corruptionLevel.toFixed(1)}%`, "warning");
+                        
+                        // Trigger visual glitch
+                        triggerGlobalGlitch();
+                    }
+                },
+                escape: {
+                    description: "Attempt to disconnect from NULL_BODY",
+                    execute: () => {
+                        addTerminalLine("Attempting escape protocol...", "system");
+                        setTimeout(() => {
+                            addTerminalLine("ERROR: Escape route blocked", "error");
+                            addTerminalLine("The void cannot be escaped", "warning");
+                            increaseCorruption(3);
+                            increaseIdentityLoss(1);
+                        }, 1000);
+                    }
+                },
+                status: {
+                    description: "Show current system status",
+                    execute: () => {
+                        addTerminalLine("=== SYSTEM STATUS ===", "system");
+                        addTerminalLine(`Corruption: ${corruptionLevel.toFixed(1)}%`);
+                        addTerminalLine(`Time in void: ${formatTime(voidTime)}`);
+                        addTerminalLine(`Identity loss: ${identityLoss.toFixed(1)}%`);
+                        addTerminalLine(`Connection: Unstable`);
+                        addTerminalLine(`Anonymity: ${document.getElementById('stat-anonymity').textContent}`);
+                    }
+                },
+                glitch: {
+                    description: "Trigger visual glitch effect",
+                    execute: () => {
+                        addTerminalLine("Triggering visual glitch...", "system");
+                        triggerGlobalGlitch();
+                        increaseCorruption(2);
+                    }
+                },
+                reveal: {
+                    description: "Access hidden terminal",
+                    execute: () => {
+                        addTerminalLine("Accessing hidden terminal...", "system");
+                        setTimeout(() => {
+                            showHiddenTerminal();
+                        }, 1000);
+                    }
+                },
+                clear: {
+                    description: "Clear terminal output",
+                    execute: () => {
+                        commandOutput.innerHTML = '';
+                        addTerminalLine("Terminal cleared.", "system");
+                        addTerminalLine("nullbody:~$ _", "prompt");
+                    }
+                }
+            };
+            
+            // Terminal input handler
+            commandInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    const commandText = commandInput.value.trim().toLowerCase();
+                    commandInput.value = '';
+                    
+                    if (commandText) {
+                        // Add command to output
+                        addTerminalLine("> " + commandText, "prompt");
+                        
+                        // Execute command if it exists
+                        if (commands[commandText]) {
+                            commands[commandText].execute();
+                        } else {
+                            addTerminalLine(`Command not found: ${commandText}`, "error");
+                            addTerminalLine("Type 'help' for available commands", "system");
+                        }
+                        
+                        // Add new prompt
+                        addTerminalLine("nullbody:~$ _", "prompt");
+                        
+                        // Scroll to bottom
+                        commandOutput.scrollTop = commandOutput.scrollHeight;
+                        
+                        // Increase corruption slightly for any command
+                        increaseCorruption(0.2);
+                    }
+                }
+            });
+            
+            // Auto-scroll terminal output
+            setInterval(() => {
+                if (Math.random() < 0.05) {
+                    const lines = [
+                        "System coherence instance: running...",
+                        "Monitoring corruption levels for resonance...",
+                        "Scanning for intuitive overlays...",
+                        "Updating identity fragments...",
+                        "CRAFTED BY NUMBPILLED...WITH LOVE AND DEVOTION TO THE CODE, AND TO YOUR OWN AUTONOMOUS RIGHT TO PROPERLY EXPRESS YOUR GIVEN INDIVIDUAL AND UNIQUE AESTHETIC.",
+                        "Purging temporary data..."
+                    ];
+                    
+                    addTerminalLine(lines[Math.floor(Math.random() * lines.length)], "system");
+                    terminalOutput.scrollTop = terminalOutput.scrollHeight;
+                }
+            }, 8000);
+        }
+        
+        function addTerminalLine(text, type = "") {
+            const commandOutput = document.getElementById('command-output');
+            const line = document.createElement('div');
+            line.classList.add('terminal-line');
+            
+            if (type) {
+                line.classList.add(type);
+            }
+            
+            line.textContent = text;
+            commandOutput.appendChild(line);
+            
+            // Limit number of lines to prevent performance issues
+            const lines = commandOutput.querySelectorAll('.terminal-line');
+            if (lines.length > 50) {
+                commandOutput.removeChild(lines[0]);
+            }
+            
+            commandOutput.scrollTop = commandOutput.scrollHeight;
+        }
+        
+        // ==================== TIME TRACKING ====================
+        function initTimeTracking() {
+            const hudTime = document.getElementById('hud-time');
+            
+            timeInterval = setInterval(() => {
+                voidTime++;
+                hudTime.textContent = formatTime(voidTime);
+                
+                // Increase corruption and identity loss over time
+                if (voidTime % 30 === 0) { // Every 30 seconds
+                    increaseCorruption(0.5);
+                    increaseIdentityLoss(0.1);
+                }
+                
+                // Trigger random events based on time
+                if (voidTime % 60 === 0 && Math.random() < 0.5) { // Every minute
+                    triggerRandomEvent();
+                }
+            }, 1000);
+        }
+        
+        function formatTime(seconds) {
+            const hrs = Math.floor(seconds / 3600).toString().padStart(2, '0');
+            const mins = Math.floor((seconds % 3600) / 60).toString().padStart(2, '0');
+            const secs = (seconds % 60).toString().padStart(2, '0');
+            return `${hrs}:${mins}:${secs}`;
+        }
+        
+        // ==================== GLITCH EFFECTS ====================
+        function initGlitchEffects() {
+            // Random global glitches
+            glitchInterval = setInterval(() => {
+                if (corruptionLevel > 30 && Math.random() < corruptionLevel / 200) {
+                    triggerGlobalGlitch();
+                }
+            }, 3000);
+            
+            // Mouse movement glitches
+            document.addEventListener('mousemove', function(e) {
+                if (corruptionLevel > 50 && Math.random() < 0.01) {
+                    triggerLocalGlitch(e.clientX, e.clientY);
+                }
+            });
+        }
+        
+        function triggerGlobalGlitch() {
+            // Add glitch class to body temporarily
+            document.body.classList.add('glitch-effect');
+            
+            // Shake the screen slightly
+            document.body.style.transform = `translate(${Math.random() * 4 - 2}px, ${Math.random() * 4 - 2}px)`;
+            
+            // Random color inversion
+            if (Math.random() < 0.3) {
+                document.body.style.filter = 'invert(1)';
+                setTimeout(() => document.body.style.filter = '', 100);
+            }
+            
+            // Remove glitch effect after short duration
+            setTimeout(() => {
+                document.body.classList.remove('glitch-effect');
+                document.body.style.transform = '';
+            }, 200);
+            
+            // Play glitch sound (if audio is enabled)
+            playGlitchSound();
+            
+            // Show notification occasionally
+            if (Math.random() < 0.5) {
+                showNotification("Visual corruption detected");
+            }
+        }
+        
+        function triggerLocalGlitch(x, y) {
+            // Create a glitch element at mouse position
+            const glitch = document.createElement('div');
+            glitch.style.position = 'fixed';
+            glitch.style.left = x + 'px';
+            glitch.style.top = y + 'px';
+            glitch.style.width = '100px';
+            glitch.style.height = '100px';
+            glitch.style.background = `radial-gradient(circle, 
+                ${Math.random() > 0.5 ? 'var(--accent-color)' : 'var(--secondary-color)'} 0%, 
+                transparent 70%)`;
+            glitch.style.opacity = '0.3';
+            glitch.style.pointerEvents = 'none';
+            glitch.style.zIndex = '9999';
+            glitch.style.mixBlendMode = 'screen';
+            glitch.style.borderRadius = '50%';
+            glitch.style.transform = 'translate(-50%, -50%)';
+            
+            document.body.appendChild(glitch);
+            
+            // Animate and remove
+            setTimeout(() => {
+                glitch.style.opacity = '0';
+                glitch.style.transform = 'translate(-50%, -50%) scale(2)';
+                setTimeout(() => document.body.removeChild(glitch), 300);
+            }, 50);
+        }
+        
+        function playGlitchSound() {
+            // Create audio context for glitch sounds
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.type = 'square';
+                oscillator.frequency.setValueAtTime(100 + Math.random() * 900, audioContext.currentTime);
+                
+                gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+                
+                oscillator.start();
+                oscillator.stop(audioContext.currentTime + 0.1);
+            } catch (e) {
+                // Audio not supported or blocked
+                console.log("[SYSTEM] Audio context not available");
+            }
+        }
+        
+        // ==================== SECRET COMMANDS ====================
+        function initSecretCommands() {
+            const secretCommand = document.getElementById('secret-command');
+            let konamiCode = [];
+            const konamiSequence = [
+                'ArrowUp', 'ArrowUp', 
+                'ArrowDown', 'ArrowDown', 
+                'ArrowLeft', 'ArrowRight', 
+                'ArrowLeft', 'ArrowRight', 
+                'b', 'a'
+            ];
+            
+            // Konami code Easter egg
+            document.addEventListener('keydown', function(e) {
+                konamiCode.push(e.key);
+                if (konamiCode.length > konamiSequence.length) {
+                    konamiCode.shift();
+                }
+                
+                // Check if Konami code was entered
+                if (konamiCode.join(',') === konamiSequence.join(',')) {
+                    triggerEasterEgg('konami');
+                    konamiCode = [];
+                }
+                
+                // Other secret commands
+                if (e.key === '`' && e.ctrlKey) {
+                    showHiddenTerminal();
+                }
+                
+                if (e.key === ' ' && e.ctrlKey && e.shiftKey) {
+                    triggerGlobalGlitch();
+                    increaseCorruption(10);
+                    showNotification("MAXIMUM CORRUPTION TRIGGERED");
+                }
+            });
+            
+            // Make secret command hint clickable
+            secretCommand.addEventListener('click', function() {
+                this.style.opacity = '0.7';
+                setTimeout(() => this.style.opacity = '0.1', 2000);
+            });
+        }
+        
+        // ==================== NOTIFICATION SYSTEM ====================
+        function initNotifications() {
+            // System already initialized
+        }
+        
+        function showNotification(message, duration = 3000) {
+            const notification = document.getElementById('system-notification');
+            const content = document.getElementById('notification-content');
+            
+            content.textContent = message;
+            notification.style.display = 'block';
+            
+            // Hide after duration
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, duration);
+        }
+        
+        // ==================== EASTER EGGS ====================
+        function initEasterEggs() {
+            // Click on corners to trigger effects
+            const corners = document.querySelectorAll('.corner-decoration');
+            corners.forEach(corner => {
+                corner.addEventListener('click', function() {
+                    if (!this.classList.contains('triggered')) {
+                        this.classList.add('triggered');
+                        increaseCorruption(5);
+                        triggerGlobalGlitch();
+                        showNotification("Boundary breach detected");
+                        
+                        // Reset after 5 seconds
+                        setTimeout(() => {
+                            this.classList.remove('triggered');
+                        }, 5000);
+                    }
+                });
+            });
+            
+            // Triple click on header for secret
+            const header = document.querySelector('.header');
+            let clickCount = 0;
+            let clickTimer;
+            
+            header.addEventListener('click', function() {
+                clickCount++;
+                if (clickTimer) clearTimeout(clickTimer);
+                
+                clickTimer = setTimeout(() => {
+                    if (clickCount === 3) {
+                        triggerEasterEgg('header');
+                        clickCount = 0;
+                    } else {
+                        clickCount = 0;
+                    }
+                }, 500);
+            });
+        }
+        
+        function triggerEasterEgg(type) {
+            switch(type) {
+                case 'konami':
+                    showNotification("INTERFACE UNLOCKED: ELRIEL mode activated");
+                    corruptionLevel = Math.min(100, corruptionLevel + 15);
+                    identityLoss = Math.min(100, identityLoss + 5);
+                    updateHUD();
+                    
+                    // Add secret terminal message
+                    addTerminalLine("=== KONAMI CODE ACTIVATED ===", "success");
+                    addTerminalLine("Resonator CHIM privileges granted", "success");
+                    addTerminalLine("Corruption increased", "warning");
+                    break;
+                    
+                case 'header':
+                    showNotification("ACCESSING ADMIN PANEL...");
+                    setTimeout(() => {
+                        showNotification("ADMIN PANEL: Corruption control unlocked");
+                        // Add admin commands
+                        const commandInput = document.getElementById('command-input');
+                        const originalPlaceholder = commandInput.placeholder;
+                        commandInput.placeholder = "Admin commands unlocked...";
+                        
+                        setTimeout(() => {
+                            commandInput.placeholder = originalPlaceholder;
+                        }, 5000);
+                    }, 1000);
+                    break;
+            }
+        }
+        
+        function showHiddenTerminal() {
+            const hiddenTerminal = document.getElementById('hidden-terminal');
+            hiddenTerminal.style.display = 'flex';
+            isHiddenTerminalOpen = true;
+            
+            // Auto-close after 30 seconds
+            setTimeout(() => {
+                hiddenTerminal.style.display = 'none';
+                isHiddenTerminalOpen = false;
+                showNotification("Hidden terminal self-destructed");
+            }, 30000);
+            
+            // Close on click outside
+            document.addEventListener('click', function closeTerminal(e) {
+                if (!hiddenTerminal.contains(e.target) && isHiddenTerminalOpen) {
+                    hiddenTerminal.style.display = 'none';
+                    isHiddenTerminalOpen = false;
+                    document.removeEventListener('click', closeTerminal);
+                }
+            });
+        }
+        
+        // ==================== CORRUPTION SYSTEM ====================
+        function increaseCorruption(amount) {
+            corruptionLevel = Math.min(100, corruptionLevel + amount);
+            updateHUD();
+            
+            // Update corruption stat
+            const corruptionStat = document.getElementById('stat-corruption');
+            if (corruptionStat) {
+                corruptionStat.textContent = corruptionLevel.toFixed(1) + '%';
+                document.querySelectorAll('.stat-fill')[3].style.width = corruptionLevel + '%';
+            }
+            
+            // Visual effects based on corruption level
+            if (corruptionLevel > 50) {
+                document.body.style.setProperty('--glitch-color-1', '#ff5500');
+                if (Math.random() < 0.1) triggerGlobalGlitch();
+            }
+            
+            if (corruptionLevel > 80) {
+                document.body.style.setProperty('--glitch-color-2', '#ff00ff');
+                if (Math.random() < 0.2) triggerGlobalGlitch();
+            }
+            
+            if (corruptionLevel >= 100) {
+                triggerMaxCorruption();
+            }
+        }
+        
+        function increaseIdentityLoss(amount) {
+            identityLoss = Math.min(100, identityLoss + amount);
+            updateHUD();
+        }
+        
+        function updateHUD() {
+            const hudCorruption = document.getElementById('hud-corruption');
+            const hudIdentity = document.getElementById('hud-identity');
+            
+            if (hudCorruption) hudCorruption.textContent = corruptionLevel.toFixed(1) + '%';
+            if (hudIdentity) hudIdentity.textContent = identityLoss.toFixed(1) + '%';
+        }
+        
+        function triggerMaxCorruption() {
+            showNotification("CRITICAL CORRUPTION: System failure imminent");
+            
+            // Maximum glitch effect
+            document.body.classList.add('glitch-effect');
+            document.body.style.filter = 'invert(1) hue-rotate(180deg)';
+            
+            // Flash warning
+            const flashInterval = setInterval(() => {
+                document.body.style.backgroundColor = document.body.style.backgroundColor === 'red' ? 'black' : 'red';
+            }, 200);
+            
+            // Stop after 5 seconds
+            setTimeout(() => {
+                clearInterval(flashInterval);
+                document.body.classList.remove('glitch-effect');
+                document.body.style.filter = '';
+                document.body.style.backgroundColor = '';
+                corruptionLevel = 95; // Reset to just below max
+                updateHUD();
+                showNotification("System stabilized. Corruption at critical levels.");
+            }, 5000);
+        }
+        
+        function triggerRandomEvent() {
+            const events = [
+                () => {
+                    showNotification("Distant Reality Wavering- DETECTED");
+                    increaseCorruption(3);
+                },
+                () => {
+                    showNotification("Mindwave Interface Boundary Dissolving");
+                    identityLoss = Math.max(0, identityLoss - 2);
+                    updateHUD();
+                },
+                () => {
+                    showNotification("Recognition: AEON anomaly detected");
+                    triggerGlobalGlitch();
+                },
+                () => {
+                    showNotification("Communication intercepted. You feel as if in a dream. Where did the time go..?");
+                    increaseIdentityLoss(1);
+                }
+            ];
+            
+            events[Math.floor(Math.random() * events.length)]();
+        }
+        
+        // ==================== UTILITY FUNCTIONS ====================
+        // Add CSS for glitch effect
+        const style = document.createElement('style');
+        style.textContent = `
+            .glitch-effect {
+                animation: glitch 0.3s infinite;
+            }
+            
+            @keyframes glitch {
+                0% { transform: translate(0); }
+                20% { transform: translate(-2px, 2px); }
+                40% { transform: translate(-2px, -2px); }
+                60% { transform: translate(2px, 2px); }
+                80% { transform: translate(2px, -2px); }
+                100% { transform: translate(0); }
+            }
+        `;
+        document.head.appendChild(style);
+        
+        console.log("[SYSTEM] NULL_BODY protocol fully operational");
+        
+    </script>
+</body>
+</html>
